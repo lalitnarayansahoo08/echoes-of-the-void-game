@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>ECHOES OF THE VOID — Final Edition</title>
+<style>
+:root{--bg:#080d16;--panel:#111b2b;--line:#354962;--txt:#eaf1fa;--muted:#a4b4c9;--cyan:#8ef0e4;--violet:#b99cff;--gold:#f1d18a}
+*{box-sizing:border-box}body{margin:0;padding:12px;background:radial-gradient(ellipse at 50% 0,#1c2c43,#070b12 72%);color:var(--txt);font:14px system-ui,Segoe UI,sans-serif;display:flex;justify-content:center;min-height:100vh}
+main{width:min(1200px,100%)}header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}h1{font-size:clamp(21px,4vw,34px);letter-spacing:3px;margin:0}h1 span{color:var(--cyan)}.subtitle{font-size:11px;color:var(--muted);letter-spacing:1px}.layout{display:grid;grid-template-columns:minmax(0,1fr) 245px;gap:11px}.game,.card{background:var(--panel);border:1px solid var(--line);border-radius:13px;overflow:hidden;box-shadow:0 12px 35px #0006}.hud{display:flex;justify-content:space-between;align-items:center;gap:9px;flex-wrap:wrap;padding:10px 13px;background:#142237;border-bottom:1px solid var(--line)}.hudgroup{display:flex;align-items:center;gap:7px}.label{font-size:10px;letter-spacing:1.1px;color:var(--muted)}.hearts{color:#ff829c;letter-spacing:2px}.bar{width:100px;height:8px;border-radius:8px;background:#29384c;overflow:hidden}.fill{height:100%;width:100%;background:linear-gradient(90deg,#61cfc5,#b1fff0)}.fill.purple{background:linear-gradient(90deg,#8165d7,#c6adff)}canvas{display:block;width:100%;height:auto;background:#0d1727;image-rendering:pixelated;touch-action:none}.hotbar{display:flex;justify-content:center;gap:7px;padding:8px;background:#142237;border-top:1px solid var(--line)}.slot{font-size:10px;color:var(--muted);border:1px solid #455d73;border-radius:7px;padding:5px 9px;background:#1b2d42}.slot b{color:var(--txt);font-size:12px}.slot.active{outline:2px solid var(--gold)}.foot{padding:8px 12px;color:var(--muted);font-size:10px;background:#101a29}.side{display:flex;flex-direction:column;gap:10px}.card{padding:12px}.card h2{font-size:11px;color:var(--cyan);letter-spacing:1.5px;margin:0 0 8px}.card p,.card div{font-size:12px;line-height:1.5;color:var(--muted)}.card b{color:var(--txt)}.message{min-height:56px;color:#e3edf7!important}.objective{color:var(--gold)!important}.actions{display:flex;flex-wrap:wrap;gap:6px}button{cursor:pointer;background:#263f58;border:1px solid #54718a;color:var(--txt);border-radius:8px;padding:8px 10px;font-weight:650;font-size:11px}button:hover{background:#345674}button:disabled{opacity:.4;cursor:not-allowed}button{touch-action:none;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}.mobile{display:none;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:10px 0 max(8px,env(safe-area-inset-bottom))}
+.mobile button{min-height:54px;padding:12px 3px;font-size:12px;font-weight:800;border-radius:12px;background:linear-gradient(180deg,#294765,#172c43);border:1px solid #6486a5;box-shadow:0 3px 0 #0a1420;touch-action:none}
+.mobile button:active,.mobile button.pressed{transform:translateY(2px);box-shadow:0 1px 0 #0a1420;background:#42698b}
+.mobile .move{background:linear-gradient(180deg,#31516a,#1a3047)}
+.mobile .combat{background:linear-gradient(180deg,#57417d,#302448);border-color:#9479c5}
+.mobile .fire{background:linear-gradient(180deg,#6b405d,#3d243c);border-color:#bd7fa8}
+@media(max-width:820px){
+ body{padding:env(safe-area-inset-top) 5px env(safe-area-inset-bottom);min-height:100dvh}
+ main{width:100%;max-width:100%}
+ header{gap:5px;align-items:center}
+ h1{font-size:clamp(16px,4vw,25px);letter-spacing:1px}
+ .subtitle{font-size:8px}
+ header>.actions{gap:4px}
+ header>.actions button{font-size:9px;padding:7px 6px}
+ .layout{grid-template-columns:1fr;gap:7px}
+ .side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .card{padding:8px}
+ .card h2{font-size:10px;margin-bottom:4px}
+ .card p,.card div{font-size:10px;line-height:1.35}
+ .message{min-height:34px}
+ .mobile{display:grid}
+ .bar{width:55px}
+ .hud{padding:7px 8px;gap:5px}
+ .hudgroup{gap:4px}
+ .label{font-size:8px}
+ .hearts{font-size:11px;letter-spacing:0}
+ .hotbar{gap:4px;padding:6px 3px;flex-wrap:wrap}
+ .slot{font-size:9px;padding:5px 6px}
+ .foot{font-size:8px;line-height:1.35}
+ canvas{width:100%;height:auto;max-height:62vh;object-fit:contain}
+}
+@media(max-width:520px){
+ body{padding-left:4px;padding-right:4px}
+ header{flex-wrap:wrap}
+ header>.actions{margin-left:auto}
+ .side{grid-template-columns:1fr 1fr}
+ .hud{justify-content:space-between}
+ .hudgroup .label:nth-child(1){letter-spacing:.3px}
+ .mobile{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+ .mobile button{min-height:58px;font-size:11px}
+ .mobile button:nth-child(1),.mobile button:nth-child(2){font-size:10px}
+}
+@media(max-width:820px) and (orientation:landscape){
+ body{padding:3px}
+ header{margin-bottom:4px}
+ .side{display:none}
+ .layout{display:block}
+ .game{width:100%}
+ canvas{max-height:calc(100dvh - 205px);width:100%;height:auto}
+ .mobile{grid-template-columns:repeat(8,minmax(0,1fr));margin:5px 0}
+ .mobile button{min-height:48px;padding:7px 2px}
+ .hotbar{padding:4px}
+ .foot{display:none}
+}.overlay{position:fixed;inset:0;z-index:5;background:#050914e8;display:flex;align-items:center;justify-content:center;padding:18px}.modal{width:min(510px,100%);background:#121e30;border:1px solid #536c83;border-radius:16px;padding:23px;box-shadow:0 20px 70px #000b}.modal h2{font-size:27px;letter-spacing:2px;margin:0 0 5px;color:var(--cyan)}.modal p{font-size:13px;line-height:1.6;color:#bdcadd}.modal .actions{margin-top:14px}.hidden{display:none!important}
+@media(max-width:820px){body{padding:6px}.layout{grid-template-columns:1fr}.side{display:grid;grid-template-columns:1fr 1fr}.mobile{display:grid}.bar{width:70px}.foot{font-size:9px}}
+</style></head>
+<body><main>
+<header><div><h1>ECHOES <span>OF THE VOID</span></h1><div class="subtitle">MOBILE + DESKTOP EDITION · BUILD 8.1</div></div><div class="actions"><button id="saveBtn">Save</button><button id="loadBtn">Load</button><button id="restartBtn">Restart</button></div></header>
+<div class="layout">
+<div class="game">
+<div class="hud">
+<div class="hudgroup"><span class="label">VITALITY</span><b id="hp" class="hearts">♥ ♥ ♥ ♥ ♥</b></div>
+<div class="hudgroup"><span class="label">ECHO</span><div class="bar"><div id="echoBar" class="fill purple"></div></div><span id="echoPct" class="label">100%</span></div>
+<div class="hudgroup"><span class="label">AREA</span><b id="area">Fallen Outskirts</b></div>
+</div>
+<canvas id="game" width="960" height="540" aria-label="Echoes of the Void game"></canvas>
+<div class="hotbar"><div class="slot" id="gunSlot"><b>✦</b> Void Gun · ∞</div><div class="slot" id="burstSlot"><b>✧</b> Echo Burst · K</div><div class="slot" id="dashSlot"><b>➤</b> Phantom Dash · Shift</div></div>
+<div class="foot">MOVE A/D or ←/→ · JUMP W/↑/SPACE · RIGHT CLICK: EQUIP / HOLSTER VOID GUN · LEFT CLICK: SHOOT (INFINITE AMMO) · ECHO BURST K · DASH SHIFT · PAUSE P · INTERACT E</div>
+</div>
+<aside class="side">
+<section class="card"><h2>FIELD LOG</h2><div class="message" id="message">Kael awakens among the ruins. The gate is sealed. Defeat the guardians to reach it.</div></section>
+<section class="card"><h2>MISSION</h2><div class="objective" id="objective">Defeat all 10 monsters, including the gigantic final boss, then reach the glowing gate.</div><div style="margin-top:7px">Enemies remaining: <b id="remaining">5</b></div><div>Defeated: <b id="kills">0</b></div></section>
+<section class="card"><h2>ABILITIES</h2><div>▰ <b>Void Gun</b> — unlimited energy shots</div><div>✧ <b>Echo Burst</b> — area damage, costs 35 energy</div><div>➤ <b>Phantom Dash</b> — quick evade with brief protection</div><div style="margin-top:7px">Energy returns when enemies are defeated.</div></section>
+<section class="card"><h2>GAME</h2><div class="actions"><button id="pauseBtn">Pause</button><button id="musicBtn">Music: Off</button></div><p id="saveInfo">Progress can be saved locally in this browser.</p></section>
+</aside></div>
+<div class="mobile" aria-label="Touch game controls">
+<button class="move" data-action="left">◀ LEFT</button>
+<button class="move" data-action="right">RIGHT ▶</button>
+<button class="move" data-action="jump">JUMP</button>
+<button class="fire" data-action="attack">FIRE</button>
+<button class="combat" data-action="gun">EQUIP GUN</button>
+<button class="combat" data-action="dash">DASH</button>
+<button class="combat" data-action="burst">BURST</button>
+<button data-action="pause">PAUSE</button>
+</div>
+</main>
+<div class="overlay" id="intro"><div class="modal"><h2>ECHOES OF THE VOID</h2><div class="subtitle">CHAPTER I · THE FALLEN OUTSKIRTS</div><p>You are Kael, a wanderer carrying a mysterious Void Gun. The old road ends at a sealed gate. Ten monsters guard the path. The final guardian is a colossal creature that towers over the ruins.</p><p><b>Your objective:</b> cross the broken road, defeat all ten monsters and face the gigantic final guardian. Use your Void Gun, Echo Burst and Phantom Dash to survive.</p><div class="actions"><button id="startBtn">BEGIN JOURNEY</button></div></div></div>
+<div class="overlay hidden" id="result"><div class="modal"><h2 id="resultTitle">THE GATE OPENS</h2><p id="resultText"></p><div class="actions"><button id="resultRestart">PLAY AGAIN</button><button id="continueBtn">Close</button></div></div></div>
+<script>
+(()=>{
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d'),CW=canvas.width,CH=canvas.height;
+const WORLD=2700,GROUND=458,GRAVITY=.60,STORE='echoes_void_final_save';
+const input={};let active=false,paused=false,ended=false,cam=0,last=performance.now(),shake=0,flash=0,kills=0,sound=false,particles=[],bullets=[],noticeTimer=0;
+const hero={x:70,y:GROUND-42,w:26,h:42,vx:0,vy:0,face:1,hp:5,maxHp:5,echo:100,inv:0,attack:0,gunEquipped:false,dash:0,dashCD:0,burst:0,ground:false,anim:0,checkpoint:70,checkpointY:GROUND-42};
+const floors=[{x:0,y:GROUND,w:530,h:90},{x:600,y:418,w:260,h:130},{x:920,y:GROUND,w:390,h:90},{x:1370,y:398,w:250,h:130},{x:1680,y:GROUND,w:420,h:90},{x:2170,y:410,w:530,h:130},
+{x:270,y:350,w:125,h:16},{x:715,y:305,w:145,h:16},{x:1055,y:350,w:135,h:16},{x:1450,y:275,w:145,h:16},{x:1825,y:335,w:140,h:16},{x:2320,y:300,w:150,h:16}];
+const enemySeeds=[
+{x:300,y:GROUND-40,w:34,h:40,hp:4,name:'Gloom Stalker',color:'#493b70',eye:'#b8a0ff'},
+{x:535,y:365,w:38,h:44,hp:5,name:'Ash Crawler',color:'#65414d',eye:'#ffb08c'},
+{x:770,y:350,w:42,h:48,hp:6,name:'Hollow Screecher',color:'#31566a',eye:'#9fffee'},
+{x:1010,y:GROUND-52,w:46,h:52,hp:7,name:'Rift Brute',color:'#59456f',eye:'#d5a7ff'},
+{x:1245,y:320,w:44,h:54,hp:7,name:'Night Leaper',color:'#354c65',eye:'#9edbff'},
+{x:1485,y:GROUND-60,w:52,h:60,hp:9,name:'Dread Maw',color:'#70424d',eye:'#ffb08c'},
+{x:1730,y:300,w:56,h:64,hp:10,name:'Wraith Knight',color:'#4c4778',eye:'#d6c1ff'},
+{x:1965,y:GROUND-68,w:60,h:68,hp:12,name:'Ruin Behemoth',color:'#62503b',eye:'#f1d18a'},
+{x:2205,y:285,w:66,h:76,hp:14,name:'Void Reaper',color:'#3c526d',eye:'#9fffee'},
+{x:2440,y:205,w:154,h:190,hp:65,boss:true,name:'VOID COLOSSUS',color:'#38254f',eye:'#f0c6ff'}
+];
+let enemies=[];
+function resetEnemies(){enemies=enemySeeds.map((e,i)=>({...e,max:e.hp,alive:true,face:i%2?1:-1,hit:0,origin:e.x,originY:e.y,attackWait:35+Math.random()*35,flash:0,flightPhase:Math.random()*Math.PI*2,lungeCD:100+Math.random()*100,lunge:0}))}
+resetEnemies();
+const scenery=[];for(let i=0;i<170;i++)scenery.push({x:i*18+Math.random()*15,y:Math.random()*360,size:1+Math.random()*3,alpha:.15+Math.random()*.35});
+function say(t){document.getElementById('message').textContent=t;noticeTimer=4}
+function addParticles(x,y,color,count=10){for(let i=0;i<count;i++)particles.push({x,y,vx:(Math.random()-.5)*5,vy:(Math.random()-.7)*5,life:20+Math.random()*22,color,size:2+Math.random()*3})}
+function overlap(a,b){return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y}
+function updateHud(){
+ document.getElementById('gunSlot').innerHTML=hero.gunEquipped?'<b>▰</b> VOID GUN · ∞ AMMO':'<b>▰</b> VOID GUN · RIGHT CLICK';
+document.getElementById('hp').textContent='♥ '.repeat(hero.hp)+'♡ '.repeat(hero.maxHp-hero.hp);
+document.getElementById('echoBar').style.width=hero.echo+'%';document.getElementById('echoPct').textContent=Math.floor(hero.echo)+'%';
+document.getElementById('remaining').textContent=enemies.filter(e=>e.alive).length;document.getElementById('kills').textContent=kills;
+document.getElementById('area').textContent=hero.x<850?'Fallen Outskirts':hero.x<1700?'Shattered Road':'Gate of Whispers';
+document.getElementById('objective').textContent=enemies.some(e=>e.alive)?'Defeat all 10 monsters, including the gigantic final boss, then reach the glowing gate.':'The gate is open! Reach the glowing portal at the far right.';
+}
+function damageHero(amount=1,knock=true){if(hero.inv>0||ended)return;hero.hp=Math.max(0,hero.hp-amount);hero.inv=85;flash=9;shake=9;if(knock){hero.vx=-hero.face*4.5;hero.vy=-5}say('You were hit! Watch the enemy and use Phantom Dash to evade.');if(hero.hp<=0)finish(false)}
+function damageEnemy(e,amount){if(!e.alive)return;e.hp-=amount;e.hit=14;e.flash=8;addParticles(e.x+e.w/2,e.y+e.h/2,'#a7f5ed',8);if(e.hp<=0){e.alive=false;kills++;hero.echo=Math.min(100,hero.echo+(e.boss?35:18));addParticles(e.x+e.w/2,e.y+e.h/2,'#c3a0ff',22);say(e.boss?'THE VOID COLOSSUS FALLS! The seal is broken!':'Wraith defeated. Echo energy restored.')}else say('Clean hit! Keep pressure on the wraith.')}
+function toggleGun(){
+  if(!active||paused||ended)return;
+  hero.gunEquipped=!hero.gunEquipped;
+  say(hero.gunEquipped?'Void Gun equipped · unlimited ammunition. Left-click to fire.':'Void Gun holstered.');
+  updateHud();
+ }
+ function shootGun(){
+  if(!active||paused||ended||!hero.gunEquipped)return;
+    hero.attack=9;
+  bullets.push({x:hero.x+(hero.face===1?hero.w+5:-5),y:hero.y+22,vx:hero.face*13.5,life:52});
+  addParticles(hero.x+(hero.face===1?hero.w+5:-5),hero.y+22,'#9fffee',4);
+  updateHud();
+ }
+function echoBurst(){if(!active||paused||ended||hero.burst>0)return;if(hero.echo<35){say('Not enough Echo energy. Defeat a wraith to recharge.');return}hero.echo-=35;hero.burst=28;shake=6;flash=6;addParticles(hero.x+13,hero.y+20,'#ad92ff',34);let hit=0;for(const e of enemies){if(e.alive&&Math.hypot(e.x+e.w/2-(hero.x+13),e.y+e.h/2-(hero.y+20))<145){damageEnemy(e,2);hit++}}say(hit?'Echo Burst hits '+hit+' enemy/enemies!':'Echo Burst released. No enemies were in range.')}
+function dash(){if(!active||paused||ended||hero.dashCD>0)return;hero.dash=12;hero.dashCD=55;hero.inv=Math.max(hero.inv,17);hero.vx=hero.face*10.5;hero.vy=0;addParticles(hero.x+13,hero.y+22,'#7de5dc',9)}
+function finish(win){ended=true;active=false;document.getElementById('resultTitle').textContent=win?'THE GATE OPENS':'THE VOID CLAIMS ANOTHER';document.getElementById('resultText').textContent=win?'The gigantic Void Colossus is defeated. The sealed gate opens, revealing a distant skyline beneath a strange violet moon. Chapter I complete.':'Kael falls, but the Echo remains. Learn the wraiths’ patterns, evade their attacks and try again.';document.getElementById('result').classList.remove('hidden')}
+function tick(dt){
+if(!active||paused||ended)return;
+const p=hero;p.anim+=dt;if(p.inv>0)p.inv-=dt*60;if(p.attack>0)p.attack-=dt*60;if(p.dash>0)p.dash-=dt*60;if(p.dashCD>0)p.dashCD-=dt*60;if(p.burst>0)p.burst-=dt*60;
+let mv=(input.right?1:0)-(input.left?1:0);if(mv){p.face=mv;if(p.dash<=0)p.vx=mv*4.8}else if(p.dash<=0)p.vx*=.78;
+if((input.jump)&&p.ground){p.vy=-22.5;p.ground=false;input.jump=false}
+if(p.dash<=0)p.vy+=GRAVITY;
+let prevBottom=p.y+p.h;p.x+=p.vx*dt*60;p.y+=p.vy*dt*60;p.x=Math.max(0,Math.min(WORLD-p.w,p.x));p.ground=false;
+for(const f of floors){if(p.x+p.w>f.x&&p.x<f.x+f.w&&prevBottom<=f.y+5&&p.y+p.h>=f.y&&p.vy>=0){p.y=f.y-p.h;p.vy=0;p.ground=true;p.checkpoint=Math.max(f.x,Math.min(p.x,f.x+f.w-p.w));p.checkpointY=f.y-p.h}}
+if(p.y>CH+160){
+ // Falling into the void costs exactly one life and returns Kael to the last platform reached.
+ p.hp=Math.max(0,p.hp-1);p.inv=100;flash=10;shake=10;
+ p.x=p.checkpoint;p.y=p.checkpointY;p.vx=0;p.vy=0;p.ground=true;p.dash=0;p.attack=0;
+ say('You fell into the void. One life lost — returned to the previous platform.');
+ updateHud();
+ if(p.hp<=0)finish(false);
+ }
+
+ for(let i=bullets.length-1;i>=0;i--){
+  const b=bullets[i];b.x+=b.vx*dt*60;b.life-=dt*60;
+  let hit=false;
+  for(const e of enemies){
+   if(!e.alive)continue;
+   if(b.x>=e.x-5&&b.x<=e.x+e.w+5&&b.y>=e.y-4&&b.y<=e.y+e.h+4){
+    damageEnemy(e,1);addParticles(b.x,b.y,'#9fffee',7);hit=true;break;
+   }
+  }
+  if(hit||b.life<=0||b.x<0||b.x>WORLD)bullets.splice(i,1);
+ }
+
+for(const e of enemies){
+ if(!e.alive)continue;
+ if(e.hit>0)e.hit-=dt*60;if(e.flash>0)e.flash-=dt*60;
+ e.flightPhase+=dt*(e.boss?2.0:2.5);
+ e.lungeCD-=dt*60;if(e.lunge>0)e.lunge-=dt*60;
+ const dx=(p.x+p.w/2)-(e.x+e.w/2),dy=(p.y+p.h/2)-(e.y+e.h/2);
+ const distance=Math.hypot(dx,dy),near=Math.abs(dx)<430;
+ e.face=dx>=0?1:-1;
+ if(near){
+  const speed=(e.boss?0.92:1.18)*(e.lunge>0?1.7:1)*dt*60;
+  e.x+=Math.sign(dx)*Math.min(Math.abs(dx),speed);
+  e.y+=Math.sign(dy)*Math.min(Math.abs(dy),speed*.62);
+  if(e.lungeCD<=0&&distance<300){
+   e.lunge=16;e.lungeCD=e.boss?105:145;
+   say(e.boss?'The Void Colossus surges toward you!':'A wraith is closing in!');
+  }
+ }else{
+  e.x+=Math.sin(e.flightPhase*.7)*.42*dt*60;
+  e.y+=Math.sin(e.flightPhase)*.48*dt*60;
+ }
+ e.y=Math.max(105,Math.min(CH-75,e.y));
+ e.x=Math.max(e.origin-210,Math.min(e.origin+210,e.x));
+ e.attackWait-=dt*60;
+ if(distance<(e.boss?92:Math.max(43,e.w*.72))&&e.attackWait<=0){damageHero(1);e.attackWait=e.boss?88:82}
+}
+if(enemies.every(e=>!e.alive)&&p.x>WORLD-120)finish(true);
+cam=Math.max(0,Math.min(WORLD-CW,p.x-CW*.36));
+for(let i=particles.length-1;i>=0;i--){let a=particles[i];a.x+=a.vx*dt*2.4;a.y+=a.vy*dt*2.4;a.vy+=.14;a.life-=dt*60;if(a.life<=0)particles.splice(i,1)}
+shake=Math.max(0,shake-dt*28);flash=Math.max(0,flash-dt*18);if(noticeTimer>0)noticeTimer-=dt;
+updateHud();
+}
+function draw(){
+ctx.clearRect(0,0,CW,CH);let jx=shake?(Math.random()-.5)*shake:0,jy=shake?(Math.random()-.5)*shake:0;ctx.save();ctx.translate(-cam+jx,jy);
+let bg=ctx.createLinearGradient(0,0,0,CH);bg.addColorStop(0,'#101a30');bg.addColorStop(.65,'#19243a');bg.addColorStop(1,'#283043');ctx.fillStyle=bg;ctx.fillRect(cam,0,CW,CH);
+// distant broken skyline
+for(let i=0;i<24;i++){let bx=i*125;ctx.fillStyle=i%2?'#17253a':'#1c2a40';ctx.fillRect(bx,205+(i%5)*25,65,260);ctx.fillStyle='#536c82';ctx.fillRect(bx+12,245+(i%4)*20,5,26);ctx.fillRect(bx+40,290,5,22)}
+for(const s of scenery){ctx.globalAlpha=s.alpha;ctx.fillStyle=s.size>2?'#91b9c0':'#d0d9e9';ctx.fillRect(s.x,s.y,s.size,s.size)}ctx.globalAlpha=1;
+// moon and shafts
+ctx.fillStyle='#a4b4c8';ctx.globalAlpha=.12;ctx.beginPath();ctx.arc(780,90,40,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
+for(const f of floors){ctx.fillStyle='#202d40';ctx.fillRect(f.x,f.y,f.w,f.h);ctx.fillStyle='#61768a';ctx.fillRect(f.x,f.y,f.w,5);ctx.fillStyle='#111a2a';for(let bx=f.x+12;bx<f.x+f.w;bx+=39)ctx.fillRect(bx,f.y+17,16,4)}
+// glowing runes on ground
+for(let i=0;i<18;i++){let rx=160+i*143;ctx.fillStyle='#65a9a6';ctx.globalAlpha=.22;ctx.fillRect(rx,GROUND-10,3,5);ctx.globalAlpha=1}
+// spikes
+for(const px of [535,870,1320,1630,2110]){ctx.fillStyle='#a9c1c6';for(let n=0;n<5;n++){ctx.beginPath();ctx.moveTo(px+n*12,GROUND);ctx.lineTo(px+6+n*12,GROUND-18);ctx.lineTo(px+12+n*12,GROUND);ctx.fill()}}
+ // gate
+ctx.fillStyle=enemies.every(e=>!e.alive)?'#4c9288':'#273b54';ctx.fillRect(2595,300,55,158);ctx.strokeStyle=enemies.every(e=>!e.alive)?'#9effdf':'#8d9fba';ctx.lineWidth=4;ctx.strokeRect(2595,300,55,158);ctx.shadowColor='#9dffe5';ctx.shadowBlur=16;ctx.fillStyle=enemies.every(e=>!e.alive)?'#b2ffe7':'#8c7bc1';ctx.beginPath();ctx.arc(2622,375,13+Math.sin(performance.now()/280)*3,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
+ // enemies
+for(const e of enemies){
+ if(!e.alive)continue;
+ ctx.save();ctx.translate(e.x,e.y);
+ if(e.hit>0)ctx.globalAlpha=.65;
+ const cx=e.w/2, bodyY=e.h*.57;
+ ctx.shadowColor=e.eye;ctx.shadowBlur=e.boss?30:13;
+ ctx.fillStyle=e.color;
+ // A larger silhouette for every monster; the final Colossus has a towering body and crown-like horns.
+ ctx.beginPath();
+ ctx.ellipse(cx,bodyY,e.w*.47,e.h*.39,0,0,Math.PI*2);ctx.fill();
+ ctx.shadowBlur=0;
+ ctx.fillStyle=e.color;
+ if(e.boss){
+   ctx.fillRect(e.w*.16,e.h*.28,e.w*.68,e.h*.57);
+   ctx.beginPath();ctx.moveTo(e.w*.18,e.h*.31);ctx.lineTo(e.w*.02,e.h*.02);ctx.lineTo(e.w*.34,e.h*.23);ctx.fill();
+   ctx.beginPath();ctx.moveTo(e.w*.82,e.h*.31);ctx.lineTo(e.w*.98,e.h*.02);ctx.lineTo(e.w*.66,e.h*.23);ctx.fill();
+   for(let k=0;k<5;k++){ctx.beginPath();ctx.moveTo(e.w*(.18+k*.16),e.h*.68);ctx.lineTo(e.w*(.13+k*.16),e.h*.94);ctx.lineTo(e.w*(.27+k*.16),e.h*.76);ctx.fill()}
+   ctx.fillStyle='#21172f';ctx.fillRect(e.w*.12,e.h*.48,e.w*.76,e.h*.18);
+   ctx.fillStyle=e.eye;ctx.shadowColor=e.eye;ctx.shadowBlur=20;
+   ctx.fillRect(e.w*.25,e.h*.39,e.w*.17,8);ctx.fillRect(e.w*.59,e.h*.39,e.w*.17,8);
+   ctx.fillStyle='#c6a5e8';ctx.fillRect(e.w*.44,e.h*.55,e.w*.12,15);ctx.shadowBlur=0;
+ }else{
+   ctx.fillStyle=e.eye;ctx.shadowColor=e.eye;ctx.shadowBlur=10;
+   ctx.fillRect(e.w*.2,e.h*.28,e.w*.17,Math.max(4,e.h*.09));
+   ctx.fillRect(e.w*.63,e.h*.28,e.w*.17,Math.max(4,e.h*.09));ctx.shadowBlur=0;
+   ctx.fillStyle='#172131';ctx.fillRect(e.w*.08,e.h*.83,e.w*.84,Math.max(5,e.h*.12));
+   // Small horns/spines vary with each monster's shape.
+   ctx.fillStyle=e.color;
+   ctx.beginPath();ctx.moveTo(e.w*.18,e.h*.31);ctx.lineTo(e.w*.08,0);ctx.lineTo(e.w*.38,e.h*.25);ctx.fill();
+   ctx.beginPath();ctx.moveTo(e.w*.82,e.h*.31);ctx.lineTo(e.w*.92,0);ctx.lineTo(e.w*.62,e.h*.25);ctx.fill();
+ }
+ ctx.fillStyle='#e07aa7';ctx.fillRect(2,-9,(e.w-4)*e.hp/e.max,5);
+ ctx.strokeStyle='#e7d9ff';ctx.lineWidth=1;ctx.strokeRect(2,-9,e.w-4,5);
+ if(e.boss){
+   ctx.fillStyle='#f0dcff';ctx.font='bold 14px system-ui';ctx.textAlign='center';
+   ctx.fillText('VOID COLOSSUS',cx,-17);
+ }else{
+   ctx.fillStyle='#d9e5f2';ctx.font='bold 9px system-ui';ctx.textAlign='center';
+   ctx.fillText(e.name,cx,-13);
+ }
+ ctx.restore();
+}
+ // energy bolts
+ for(const b of bullets){ctx.save();ctx.shadowColor='#9fffee';ctx.shadowBlur=12;ctx.fillStyle='#b9fff2';ctx.fillRect(b.x-7,b.y-2,14,4);ctx.restore()}
+ // hero
+const p=hero;ctx.save();ctx.translate(p.x,p.y);if(p.inv>0&&Math.floor(p.inv/5)%2===0)ctx.globalAlpha=.42;
+ctx.fillStyle='#090f19';ctx.fillRect(3,34,20,8);ctx.fillStyle='#d4e1df';ctx.fillRect(7,5,13,13);ctx.fillStyle='#263f55';ctx.fillRect(4,17,19,20);ctx.fillStyle='#83e4db';ctx.fillRect(p.face===1?16:6,9,4,3);ctx.fillStyle='#b9c7d6';ctx.fillRect(p.face===1?21:-6,22,8,3);
+if(p.gunEquipped){
+ ctx.save();ctx.translate(p.face===1?22:4,25);if(p.face===-1)ctx.scale(-1,1);
+ // Chunky pistol slide and barrel
+ ctx.fillStyle='#172333';ctx.fillRect(0,-8,22,9);
+ ctx.fillStyle='#526b80';ctx.fillRect(2,-10,17,5);
+ ctx.fillStyle='#9fffee';ctx.fillRect(18,-7,7,4);
+ ctx.fillStyle='#263e52';ctx.fillRect(5,1,8,11);
+ ctx.fillStyle='#71899a';ctx.fillRect(5,1,8,2);
+ // Trigger guard and glowing power cell
+ ctx.strokeStyle='#91b7c3';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(13,0);ctx.lineTo(18,0);ctx.lineTo(17,5);ctx.lineTo(13,5);ctx.stroke();
+ ctx.fillStyle='#72e6df';ctx.shadowColor='#72e6df';ctx.shadowBlur=8;ctx.fillRect(7,-7,5,3);ctx.shadowBlur=0;
+ ctx.restore();
+ }
+ if(p.attack>0){ctx.strokeStyle='#b9fff2';ctx.lineWidth=5;ctx.beginPath();ctx.arc(p.face===1?25:1,22,30,p.face===1?-.9:Math.PI-.9,p.face===1?.9:Math.PI+.9);ctx.stroke();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(p.face===1?24:-4,24);ctx.lineTo(p.face===1?52:-32,11);ctx.stroke()}
+if(p.burst>0){ctx.strokeStyle='#b99cff';ctx.lineWidth=4;ctx.globalAlpha=Math.max(.1,p.burst/28);ctx.beginPath();ctx.arc(13,22,40+(28-p.burst)*3,0,Math.PI*2);ctx.stroke()}
+ctx.restore();
+for(const a of particles){ctx.globalAlpha=Math.max(0,a.life/42);ctx.fillStyle=a.color;ctx.fillRect(a.x,a.y,a.size,a.size)}ctx.globalAlpha=1;ctx.restore();
+if(flash>0){ctx.fillStyle=`rgba(177,143,255,${flash*.022})`;ctx.fillRect(0,0,CW,CH)}
+if(paused&&active){ctx.fillStyle='#050a14a8';ctx.fillRect(0,0,CW,CH);ctx.fillStyle='#eaf5ff';ctx.font='bold 30px system-ui';ctx.textAlign='center';ctx.fillText('PAUSED',CW/2,CH/2)}
+}
+function saveGame(){let data={hero:{x:hero.x,y:hero.y,hp:hero.hp,echo:hero.echo},kills,enemies:enemies.map(e=>({alive:e.alive,hp:e.hp,x:e.x}))};localStorage.setItem(STORE,JSON.stringify(data));document.getElementById('saveInfo').textContent='Saved successfully on this browser.';say('Journey saved.')}
+function loadGame(){try{let d=JSON.parse(localStorage.getItem(STORE));if(!d){say('No saved journey found on this browser.');return}Object.assign(hero,d.hero);kills=d.kills;d.enemies.forEach((v,i)=>{if(enemies[i])Object.assign(enemies[i],v)});say('Saved journey loaded.');updateHud()}catch(e){say('Save could not be loaded.')}}
+function restart(){location.reload()}
+function setAction(a,on){if(a==='left')input.left=on;if(a==='right')input.right=on;if(a==='jump'&&on)input.jump=true;if(on){if(a==='attack'){if(hero.gunEquipped)shootGun();else say('Tap EQUIP GUN first.');}if(a==='gun'){toggleGun();document.querySelector('[data-action=gun]').textContent=hero.gunEquipped?'HOLSTER GUN':'EQUIP GUN';}if(a==='burst')echoBurst();if(a==='dash')dash();if(a==='interact')say('The old runes are cold. The gate will respond when its guardians are defeated.');if(a==='pause')togglePause()}}
+function togglePause(){if(!active||ended)return;paused=!paused;document.getElementById('pauseBtn').textContent=paused?'Resume':'Pause'}
+window.addEventListener('keydown',e=>{let k=e.key.toLowerCase();if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();if(k==='a'||k==='arrowleft')input.left=true;if(k==='d'||k==='arrowright')input.right=true;if((k==='w'||k==='arrowup'||k===' ')&&!e.repeat)input.jump=true;if(k==='k'&&!e.repeat)echoBurst();if(k==='shift'&&!e.repeat)dash();if(k==='e'&&!e.repeat)say('The old runes are cold. Defeat the guardians to unseal the gate.');if(k==='p'&&!e.repeat)togglePause()});
+canvas.addEventListener('contextmenu',e=>e.preventDefault());
+ canvas.addEventListener('mousedown',e=>{
+  if(e.button===2){e.preventDefault();toggleGun()}
+  if(e.button===0){e.preventDefault();if(hero.gunEquipped)shootGun();}
+ });
+ window.addEventListener('keyup',e=>{let k=e.key.toLowerCase();if(k==='a'||k==='arrowleft')input.left=false;if(k==='d'||k==='arrowright')input.right=false});
+document.querySelectorAll('[data-action]').forEach(b=>{
+ let a=b.dataset.action;
+ const down=e=>{e.preventDefault();b.classList.add('pressed');if(b.setPointerCapture&&e.pointerId!==undefined){try{b.setPointerCapture(e.pointerId)}catch(_){}}setAction(a,true)};
+ const up=e=>{b.classList.remove('pressed');setAction(a,false)};
+ b.addEventListener('pointerdown',down,{passive:false});
+ ['pointerup','pointerleave','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,up));
+});
+document.getElementById('startBtn').onclick=()=>{document.getElementById('intro').classList.add('hidden');active=true;last=performance.now()};
+document.getElementById('restartBtn').onclick=restart;document.getElementById('resultRestart').onclick=restart;document.getElementById('continueBtn').onclick=()=>document.getElementById('result').classList.add('hidden');
+document.getElementById('saveBtn').onclick=saveGame;document.getElementById('loadBtn').onclick=loadGame;document.getElementById('pauseBtn').onclick=togglePause;
+// Original dark-fantasy ambient score generated with Web Audio (no external/copyrighted audio).
+ let audioCtx=null,musicMaster=null,musicTimer=null,musicStep=0;
+const roots=[55,49,41.2,46.25],lead=[220,246.94,196,164.81,220,293.66,246.94,196];
+function voice(freq,t,len,wave,vol,attack=.04,cutoff=1800){
+ if(!audioCtx||!musicMaster)return;
+ const o=audioCtx.createOscillator(),g=audioCtx.createGain(),f=audioCtx.createBiquadFilter();
+ o.type=wave;o.frequency.setValueAtTime(freq,t);
+ f.type='lowpass';f.frequency.setValueAtTime(cutoff,t);f.frequency.exponentialRampToValueAtTime(Math.max(180,cutoff*.48),t+len);
+ g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol,t+attack);
+ g.gain.setTargetAtTime(.0001,t+len*.72,.22);
+ o.connect(f);f.connect(g);g.connect(musicMaster);o.start(t);o.stop(t+len+.25);
+}
+function thump(t,amount=1){
+ const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+ o.type='sine';o.frequency.setValueAtTime(92,t);o.frequency.exponentialRampToValueAtTime(39,t+.22);
+ g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.19*amount,t+.008);
+ g.gain.exponentialRampToValueAtTime(.0001,t+.28);
+ o.connect(g);g.connect(musicMaster);o.start(t);o.stop(t+.3);
+}
+function shimmer(t){
+ const n=audioCtx.createBufferSource(),buf=audioCtx.createBuffer(1,audioCtx.sampleRate*.16,audioCtx.sampleRate),d=buf.getChannelData(0);
+ for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length);
+ n.buffer=buf;const f=audioCtx.createBiquadFilter();f.type='lowpass';f.frequency.value=3200;
+ const g=audioCtx.createGain();g.gain.setValueAtTime(.035,t);g.gain.exponentialRampToValueAtTime(.0001,t+.16);
+ n.connect(f);f.connect(g);g.connect(musicMaster);n.start(t);n.stop(t+.17);
+}
+function startBattleMusic(){
+ const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+ if(!audioCtx){audioCtx=new AC();musicMaster=audioCtx.createGain();musicMaster.gain.value=.0001;musicMaster.connect(audioCtx.destination)}
+ audioCtx.resume();musicMaster.gain.cancelScheduledValues(audioCtx.currentTime);
+ musicMaster.gain.setTargetAtTime(.62,audioCtx.currentTime,.55);
+ sound=true;musicStep=0;document.getElementById('musicBtn').textContent='Music: On';
+ if(musicTimer)clearInterval(musicTimer);
+ const beat=60/112,stepDur=beat/2;
+ musicTimer=setInterval(()=>{
+  if(!sound||!audioCtx)return;
+  const t=audioCtx.currentTime+.035,s=musicStep%16,bar=Math.floor(musicStep/16);
+  const root=roots[bar%roots.length];
+  // A four-bar cycle: restrained intro, then a fuller rhythmic drop.
+  const dropping=bar%4>=2;
+  if(s===0)voice(root,t,beat*7.8,'triangle',.055,.9,650);
+  // Warm bass pulse and a steady, rounded kick.
+  if(s%4===0)thump(t,dropping?1.25:.78);
+  if(s%2===0)voice(root*(s%4===0?1:1.5),t,beat*.8,'sawtooth',dropping?.052:.028,.018,420);
+  // Soft clap-like noise on the backbeat once the drop arrives.
+  if(dropping&&(s===4||s===12))shimmer(t);
+  // Arpeggiated minor-key notes create forward motion without harshness.
+  if(s%2===1){
+   const n=lead[(Math.floor(s/2)+bar)%lead.length];
+   voice(n,t,beat*.85,'triangle',dropping?.055:.032,.025,2200);
+  }
+  // Extra octave lift at the drop, then a brief rising phrase every fourth bar.
+  if(dropping&&(s===2||s===6||s===10||s===14)){
+   voice(lead[(Math.floor(s/2)+bar+2)%lead.length]*2,t,beat*.65,'sine',.022,.03,3000);
+  }
+  if(s===15&&bar%4===3)voice(roots[(bar+1)%4]*2,t,beat*1.5,'sine',.035,.02,1700);
+  musicStep++;
+ },stepDur*1000);
+}
+function stopMusic(){
+ sound=false;if(musicTimer){clearInterval(musicTimer);musicTimer=null}
+ if(musicMaster&&audioCtx){musicMaster.gain.cancelScheduledValues(audioCtx.currentTime);musicMaster.gain.setTargetAtTime(.0001,audioCtx.currentTime,.25)}
+ document.getElementById('musicBtn').textContent='Music: Off';
+}
+document.getElementById('musicBtn').onclick=()=>{if(sound)stopMusic();else startBattleMusic()};
+ function loop(now){let dt=Math.min(.04,(now-last)/1000);last=now;tick(dt);draw();requestAnimationFrame(loop)}updateHud();requestAnimationFrame(loop);
+})();
+</script></body></html>
